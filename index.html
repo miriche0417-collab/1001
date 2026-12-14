@@ -6,7 +6,7 @@
   <title>PAGE ARCHIVE — 참여형 문학 큐레이션 &amp; 서재</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Nanum+Myeongjo:wght@400;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -67,12 +67,49 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-accent selection:text-white">
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden bg-ink text-paper px-5 py-3.5 text-sm border border-ink transition-opacity duration-200"></div>
+  <div id="toast" class="fixed bottom-6 right-6 z-[70] hidden bg-ink text-paper px-5 py-3.5 text-sm border border-ink transition-opacity duration-200"></div>
+
+  <!-- Custom Confirm Modal (No native confirm/alert) -->
+  <div id="confirm-modal" class="fixed inset-0 z-[65] hidden bg-ink/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-paper border border-ink w-full max-w-sm p-6 sm:p-7">
+      <p class="font-editorial text-[11px] tracking-[0.2em] uppercase text-muted mb-1">CONFIRMATION</p>
+      <p id="confirm-message" class="text-sm text-ink leading-relaxed whitespace-pre-line mb-6"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirm-cancel-btn" type="button" class="border border-line bg-surface px-4 py-2 text-xs text-muted hover:text-ink">취소</button>
+        <button id="confirm-ok-btn" type="button" class="bg-ink text-white px-4 py-2 text-xs tracking-wider uppercase hover:bg-accent">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Prompt Modal (For Folder Creation & Renaming) -->
+  <div id="prompt-modal" class="fixed inset-0 z-[65] hidden bg-ink/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <form id="prompt-form" class="bg-paper border border-ink w-full max-w-sm p-6 sm:p-7">
+      <p class="font-editorial text-[11px] tracking-[0.2em] uppercase text-muted mb-1">FOLDER SETTING</p>
+      <label id="prompt-label" for="prompt-input" class="block text-sm font-medium text-ink mb-3"></label>
+      <input
+        type="text"
+        id="prompt-input"
+        required
+        class="w-full bg-surface border border-line px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:border-ink mb-5"
+      />
+      <div class="flex justify-end gap-2">
+        <button id="prompt-cancel-btn" type="button" class="border border-line bg-surface px-4 py-2 text-xs text-muted hover:text-ink">취소</button>
+        <button type="submit" class="bg-accent text-white px-4 py-2 text-xs tracking-wider uppercase hover:bg-accentHover">저장</button>
+      </div>
+    </form>
+  </div>
 
   <!-- Top Navigation -->
   <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur-sm border-b border-line">
@@ -112,10 +149,8 @@
 
     <!-- ==================== VIEW 1: NOVELS ARCHIVE ==================== -->
     <section id="view-novels">
-      <!-- Dynamic Hero Banner -->
       <div id="novels-hero" class="border border-line bg-surface p-8 sm:p-12 mb-12 text-center"></div>
 
-      <!-- Genre Filter & Search Controls -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 mb-8 border-b border-line">
         <div id="genre-tabs" class="flex flex-wrap items-center gap-1.5"></div>
 
@@ -136,7 +171,6 @@
         </div>
       </div>
 
-      <!-- Novels Grid -->
       <div id="novels-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12"></div>
     </section>
 
@@ -146,7 +180,7 @@
         <p class="text-[11px] tracking-[0.22em] text-muted uppercase mb-3">OPEN ANTHOLOGY</p>
         <h1 class="font-serif-kr text-2xl sm:text-3xl font-medium text-ink mb-3">창작 · 독서 노트</h1>
         <p class="text-xs sm:text-sm text-muted leading-relaxed">
-          서재에서 '전체 공개'로 발행된 독자들의 단편 소설, 에세이, 깊은 독서 기록이 모이는 공간입니다.
+          서재에서 '전체 공개'로 발행된 독자들의 소설, 시, 에세이, 깊은 독서 기록이 모이는 공간입니다.
         </p>
       </div>
 
@@ -186,7 +220,7 @@
       <div id="lounge-list" class="divide-y divide-line border-t border-b border-line bg-surface"></div>
     </section>
 
-    <!-- ==================== VIEW 4: MY STUDY (PRIVATE/PUBLIC WRITER) ==================== -->
+    <!-- ==================== VIEW 4: MY STUDY (FOLDER + FULLSCREEN STUDIO) ==================== -->
     <section id="view-study" class="hidden">
       <div id="study-container"></div>
     </section>
@@ -232,7 +266,6 @@
         <h2 id="auth-modal-title" class="font-serif-kr text-2xl font-medium text-ink">로그인</h2>
       </div>
 
-      <!-- Auth Mode Switch -->
       <div class="grid grid-cols-2 border border-line mb-6 bg-surface">
         <button id="tab-login" onclick="setAuthMode('login')" class="py-2.5 text-xs tracking-wider uppercase bg-ink text-white font-medium">
           로그인
@@ -380,91 +413,12 @@
     <div id="novel-detail-content" class="bg-paper border border-ink w-full max-w-2xl p-7 sm:p-10 relative my-8 max-h-[90vh] overflow-y-auto"></div>
   </div>
 
-  <!-- ==================== MODAL 4: STUDY WRITING EDITOR ==================== -->
-  <div id="editor-modal" class="fixed inset-0 z-40 hidden bg-ink/50 backdrop-blur-[1px] flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-paper border border-ink w-full max-w-3xl p-6 sm:p-10 relative my-8 max-h-[92vh] overflow-y-auto">
-      <button onclick="closeModal('editor-modal')" class="absolute top-5 right-5 text-muted hover:text-ink text-lg leading-none px-2 py-1">✕</button>
-
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-line pr-8">
-        <div>
-          <p class="font-editorial text-xs tracking-[0.2em] uppercase text-muted">MY STUDY EDITOR</p>
-          <h2 id="editor-modal-heading" class="font-serif-kr text-xl sm:text-2xl font-medium text-ink">새 원고 작성</h2>
-        </div>
-
-        <!-- Visibility Toggle Switch -->
-        <div class="flex items-center border border-line bg-surface self-start">
-          <button type="button" id="vis-private-btn" onclick="setEditorVisibility(false)" class="px-3.5 py-2 text-xs font-medium bg-ink text-white">
-            비공개 (나만 보기)
-          </button>
-          <button type="button" id="vis-public-btn" onclick="setEditorVisibility(true)" class="px-3.5 py-2 text-xs text-muted hover:text-ink">
-            전체 공개
-          </button>
-        </div>
-      </div>
-
-      <form onsubmit="handleSaveWriting(event)" class="space-y-4">
-        <input type="hidden" id="editor-writing-id" value="" />
-        <input type="hidden" id="editor-is-public" value="false" />
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-xs text-muted mb-1.5">글 분류</label>
-            <select id="editor-category" onchange="saveEditorDraft()" class="w-full bg-surface border border-line px-3.5 py-2.5 text-sm focus:outline-none focus:border-ink">
-              <option value="단편 소설">단편 소설</option>
-              <option value="에세이">에세이</option>
-              <option value="독서 노트">독서 노트</option>
-              <option value="습작·아이디어">습작·아이디어</option>
-            </select>
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs text-muted mb-1.5">제목 *</label>
-            <input type="text" id="editor-title" required oninput="saveEditorDraft()" placeholder="원고의 제목을 입력하세요" class="w-full bg-surface border border-line px-3.5 py-2.5 text-sm font-serif-kr focus:outline-none focus:border-ink" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs text-muted mb-1.5">부제 또는 한 줄 요약 (선택)</label>
-          <input type="text" id="editor-subtitle" oninput="saveEditorDraft()" placeholder="글의 분위기나 짧은 메모를 남겨보세요" class="w-full bg-surface border border-line px-3.5 py-2 text-xs focus:outline-none focus:border-ink" />
-        </div>
-
-        <!-- Minimal Formatting Toolbar -->
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-surface border border-line px-3 py-2">
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="insertEditorSnippet('\n> ')" class="px-2.5 py-1 text-xs border border-line hover:border-ink text-ink">인용구</button>
-            <button type="button" onclick="insertEditorSnippet('\n\n* * *\n\n')" class="px-2.5 py-1 text-xs border border-line hover:border-ink text-ink">장면 구분선</button>
-            <button type="button" onclick="insertEditorSnippet('　')" class="px-2.5 py-1 text-xs border border-line hover:border-ink text-ink">문단 들여쓰기</button>
-          </div>
-          <span id="editor-draft-status" class="text-[11px] text-muted">자동 임시저장 대기</span>
-        </div>
-
-        <div>
-          <textarea
-            id="editor-content"
-            required
-            rows="13"
-            oninput="updateEditorStats(); saveEditorDraft();"
-            placeholder="조용히 생각을 기록하거나 이야기를 써 내려가 보세요..."
-            class="w-full bg-surface border border-line p-5 text-sm sm:text-[15px] font-serif-kr leading-[1.9] focus:outline-none focus:border-ink"
-          ></textarea>
-        </div>
-
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-          <div id="editor-char-count" class="text-xs text-muted">공백 포함 0자 · 공백 제외 0자</div>
-          <div class="flex items-center gap-2.5">
-            <button type="button" onclick="closeModal('editor-modal')" class="border border-line bg-surface px-5 py-2.5 text-xs text-muted hover:text-ink">닫기</button>
-            <button type="submit" class="bg-accent hover:bg-accentHover text-white px-6 py-2.5 text-xs tracking-wider uppercase">서재에 저장하기</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 5: WRITING READER ==================== -->
+  <!-- ==================== MODAL 4: WRITING READER ==================== -->
   <div id="writing-reader-modal" class="fixed inset-0 z-40 hidden bg-ink/50 backdrop-blur-[1px] flex items-center justify-center p-4 overflow-y-auto">
     <div id="writing-reader-content" class="bg-paper border border-ink w-full max-w-2xl p-7 sm:p-11 relative my-8 max-h-[90vh] overflow-y-auto"></div>
   </div>
 
-  <!-- ==================== MODAL 6: LOUNGE CREATE & DETAIL ==================== -->
+  <!-- ==================== MODAL 5: LOUNGE CREATE & DETAIL ==================== -->
   <div id="lounge-create-modal" class="fixed inset-0 z-40 hidden bg-ink/50 backdrop-blur-[1px] flex items-center justify-center p-4">
     <div class="bg-paper border border-ink w-full max-w-lg p-7 sm:p-9 relative">
       <button onclick="closeModal('lounge-create-modal')" class="absolute top-5 right-5 text-muted hover:text-ink text-lg leading-none px-2 py-1">✕</button>
@@ -513,26 +467,50 @@
       session: 'pa_session_v4',
       novels: 'pa_novels_v4',
       writings: 'pa_writings_v4',
+      folders: 'pa_folders_v4',
       lounge: 'pa_lounge_v4',
       comments: 'pa_comments_v4',
-      draft: 'pa_draft_v4'
+      prefs: 'pa_editor_prefs_v4'
     };
+
+    const FONT_OPTIONS = [
+      { id: 'gowun', label: '고운 바탕', family: "'Gowun Batang', 'Noto Serif KR', serif" },
+      { id: 'notoserif', label: '본명조 (Noto Serif)', family: "'Noto Serif KR', Georgia, serif" },
+      { id: 'nanum', label: '나눔명조', family: "'Nanum Myeongjo', 'Noto Serif KR', serif" },
+      { id: 'pretendard', label: '프리텐다드', family: "'Pretendard', -apple-system, sans-serif" },
+      { id: 'ibm', label: 'IBM 고딕', family: "'IBM Plex Sans KR', 'Pretendard', sans-serif" }
+    ];
 
     const state = {
       users: [],
-      session: null, // { normalizedId }
+      session: null,
       novels: [],
       writings: [],
+      folders: [],
       lounge: [],
       comments: [],
       activeTab: 'novels',
       selectedGenre: '전체',
       selectedWritingCat: '전체',
       selectedLoungeTag: '전체',
-      studyFilter: 'all',
       readerLargeFont: false,
       authMode: 'login',
-      pendingTabAfterLogin: null
+      pendingTabAfterLogin: null,
+      // Study Studio State
+      studySidebarOpen: true,
+      studyFullscreen: false,
+      studySearch: '',
+      activeWritingId: null,
+      editorFontId: 'gowun',
+      editorFontSize: 16,
+      editorAlign: 'left',
+      editorDirty: false,
+      draftCategory: '단편 소설',
+      draftFolderId: '',
+      draftIsPublic: false,
+      draftTitle: '',
+      draftSubtitle: '',
+      draftContent: ''
     };
 
     function openIDB() {
@@ -573,9 +551,7 @@
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
-      } catch {
-        // Ignore if private browsing restricts IndexedDB
-      }
+      } catch {}
     }
 
     function safeJsonParse(raw, fallback) {
@@ -610,26 +586,47 @@
       updateStorageBadge();
     }
 
+    function saveEditorPrefs() {
+      try {
+        localStorage.setItem(
+          KEYS.prefs,
+          JSON.stringify({
+            fontId: state.editorFontId,
+            fontSize: state.editorFontSize
+          })
+        );
+      } catch {}
+    }
+
     async function initStorage() {
       const lsUsers = safeJsonParse(localStorage.getItem(KEYS.users), []);
       const lsSession = safeJsonParse(localStorage.getItem(KEYS.session), null);
       const lsNovels = safeJsonParse(localStorage.getItem(KEYS.novels), []);
       const lsWritings = safeJsonParse(localStorage.getItem(KEYS.writings), []);
+      const lsFolders = safeJsonParse(localStorage.getItem(KEYS.folders), []);
       const lsLounge = safeJsonParse(localStorage.getItem(KEYS.lounge), []);
       const lsComments = safeJsonParse(localStorage.getItem(KEYS.comments), []);
+      const lsPrefs = safeJsonParse(localStorage.getItem(KEYS.prefs), null);
 
       const idbUsers = await idbGet(KEYS.users);
       const idbSession = await idbGet(KEYS.session);
       const idbNovels = await idbGet(KEYS.novels);
       const idbWritings = await idbGet(KEYS.writings);
+      const idbFolders = await idbGet(KEYS.folders);
       const idbLounge = await idbGet(KEYS.lounge);
       const idbComments = await idbGet(KEYS.comments);
 
       state.users = mergeArraysById(lsUsers, idbUsers, 'normalizedId');
       state.novels = mergeArraysById(lsNovels, idbNovels, 'id');
       state.writings = mergeArraysById(lsWritings, idbWritings, 'id');
+      state.folders = mergeArraysById(lsFolders, idbFolders, 'id');
       state.lounge = mergeArraysById(lsLounge, idbLounge, 'id');
       state.comments = mergeArraysById(lsComments, idbComments, 'id');
+
+      if (lsPrefs) {
+        if (lsPrefs.fontId) state.editorFontId = lsPrefs.fontId;
+        if (lsPrefs.fontSize) state.editorFontSize = Number(lsPrefs.fontSize) || 16;
+      }
 
       const candidateSession = lsSession || idbSession || null;
       if (candidateSession && candidateSession.normalizedId) {
@@ -639,13 +636,21 @@
         state.session = null;
       }
 
-      // Sync merged data back to both storages
       await saveKey('users', state.users);
       await saveKey('session', state.session);
       await saveKey('novels', state.novels);
       await saveKey('writings', state.writings);
+      await saveKey('folders', state.folders);
       await saveKey('lounge', state.lounge);
       await saveKey('comments', state.comments);
+
+      const user = getCurrentUser();
+      if (user) {
+        const mine = state.writings.filter((w) => w.authorId === user.normalizedId);
+        if (mine.length > 0) {
+          loadWritingIntoStudio(mine[0].id, false);
+        }
+      }
     }
 
     function updateStorageBadge() {
@@ -663,10 +668,11 @@
     function exportBackup() {
       const payload = {
         exportedAt: new Date().toISOString(),
-        version: 'v4',
+        version: 'v5',
         users: state.users,
         novels: state.novels,
         writings: state.writings,
+        folders: state.folders,
         lounge: state.lounge,
         comments: state.comments
       };
@@ -693,12 +699,14 @@
         state.users = mergeArraysById(state.users, data.users || [], 'normalizedId');
         state.novels = mergeArraysById(state.novels, data.novels || [], 'id');
         state.writings = mergeArraysById(state.writings, data.writings || [], 'id');
+        state.folders = mergeArraysById(state.folders, data.folders || [], 'id');
         state.lounge = mergeArraysById(state.lounge, data.lounge || [], 'id');
         state.comments = mergeArraysById(state.comments, data.comments || [], 'id');
 
         await saveKey('users', state.users);
         await saveKey('novels', state.novels);
         await saveKey('writings', state.writings);
+        await saveKey('folders', state.folders);
         await saveKey('lounge', state.lounge);
         await saveKey('comments', state.comments);
 
@@ -710,8 +718,58 @@
     }
 
     /* ==========================================================================
-       2. HELPERS & AUTHENTICATION
+       2. CUSTOM DIALOGS & HELPERS & AUTHENTICATION
        ========================================================================== */
+    function askConfirm(message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirm-modal');
+        const msgEl = document.getElementById('confirm-message');
+        const okBtn = document.getElementById('confirm-ok-btn');
+        const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+        msgEl.textContent = message;
+        modal.classList.remove('hidden');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(result);
+        };
+
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+      });
+    }
+
+    function askPrompt(label, defaultValue = '') {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('prompt-modal');
+        const form = document.getElementById('prompt-form');
+        const labelEl = document.getElementById('prompt-label');
+        const input = document.getElementById('prompt-input');
+        const cancelBtn = document.getElementById('prompt-cancel-btn');
+
+        labelEl.textContent = label;
+        input.value = defaultValue;
+        modal.classList.remove('hidden');
+        setTimeout(() => input.focus(), 20);
+
+        const cleanup = (val) => {
+          modal.classList.add('hidden');
+          form.onsubmit = null;
+          cancelBtn.onclick = null;
+          resolve(val);
+        };
+
+        form.onsubmit = (e) => {
+          e.preventDefault();
+          cleanup(input.value.trim());
+        };
+        cancelBtn.onclick = () => cleanup(null);
+      });
+    }
+
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
       return String(str)
@@ -848,6 +906,16 @@
         showToast(`${user.nickname}님, 다시 오셨군요!`);
       }
 
+      const loggedUser = getCurrentUser();
+      if (loggedUser) {
+        const mine = state.writings.filter((w) => w.authorId === loggedUser.normalizedId);
+        if (mine.length > 0) {
+          loadWritingIntoStudio(mine[0].id, false);
+        } else {
+          startNewManuscript('', false);
+        }
+      }
+
       renderAll();
       if (state.pendingTabAfterLogin) {
         const target = state.pendingTabAfterLogin;
@@ -858,6 +926,8 @@
 
     async function handleLogout() {
       state.session = null;
+      state.studyFullscreen = false;
+      state.activeWritingId = null;
       await saveKey('session', null);
       renderAll();
       showToast('로그아웃되었습니다.');
@@ -907,7 +977,7 @@
     }
 
     /* ==========================================================================
-       4. NOVELS ARCHIVE (FILTER, CREATE, DETAIL, LIKE TOGGLE, COMMENTS)
+       4. NOVELS ARCHIVE
        ========================================================================== */
     const GENRES = ['전체', '현대문학', '추리·스릴러', 'SF·판타지', '로맨스', '웹소설'];
 
@@ -995,7 +1065,9 @@
       const novel = state.novels.find((n) => n.id === novelId);
       if (!user || !novel || novel.curatorId !== user.normalizedId) return;
 
-      if (!confirm('등록한 소설 소개글을 삭제할까요?')) return;
+      const confirmed = await askConfirm('등록한 소설 소개글을 삭제할까요?');
+      if (!confirmed) return;
+
       state.novels = state.novels.filter((n) => n.id !== novelId);
       state.comments = state.comments.filter((c) => !(c.targetType === 'novel' && c.targetId === novelId));
       await saveKey('novels', state.novels);
@@ -1048,7 +1120,6 @@
       const query = (document.getElementById('novel-search').value || '').trim().toLowerCase();
       const user = getCurrentUser();
 
-      // Hero Banner
       if (state.novels.length === 0) {
         heroEl.innerHTML = `
           <p class="font-editorial text-xs tracking-[0.24em] uppercase text-muted mb-3">CURATED LITERARY SPACE</p>
@@ -1079,7 +1150,6 @@
         `;
       }
 
-      // Genre Filter Tabs
       tabsEl.innerHTML = GENRES.map((g) => {
         const count = g === '전체' ? state.novels.length : state.novels.filter((n) => n.genre === g).length;
         const active = state.selectedGenre === g;
@@ -1093,7 +1163,6 @@
         `;
       }).join('');
 
-      // Filtered Novels
       const filtered = state.novels.filter((n) => {
         const matchGenre = state.selectedGenre === '전체' || n.genre === state.selectedGenre;
         const matchQuery =
@@ -1227,7 +1296,6 @@
           <p class="text-sm text-ink leading-[1.85] whitespace-pre-line">${escapeHtml(novel.review)}</p>
         </div>
 
-        <!-- Comments Section -->
         <div>
           <h3 class="font-serif-kr text-base font-medium text-ink mb-4">독자 감상 나누기 (${comments.length})</h3>
           <form onsubmit="handleAddComment(event, 'novel', '${novel.id}')" class="flex gap-2 mb-5">
@@ -1273,9 +1341,9 @@
     }
 
     /* ==========================================================================
-       5. MY STUDY (PRIVATE/PUBLIC WRITER) & PUBLIC WRITINGS
+       5. MY STUDY STUDIO (FOLDERS, FONT, SIZE, TITLE, FULLSCREEN) & PUBLIC WRITINGS
        ========================================================================== */
-    const WRITING_CATS = ['전체', '단편 소설', '에세이', '독서 노트', '습작·아이디어'];
+    const WRITING_CATS = ['전체', '단편 소설', '시', '에세이', '독서 노트', '습작·아이디어'];
 
     function goToWriteNew() {
       if (!getCurrentUser()) {
@@ -1283,160 +1351,286 @@
         openAuthModal('login', 'study');
         return;
       }
-      openEditorModal(null);
+      startNewManuscript('', true);
+      switchTab('study');
     }
 
-    function setEditorVisibility(isPublic) {
-      document.getElementById('editor-is-public').value = isPublic ? 'true' : 'false';
-      const privBtn = document.getElementById('vis-private-btn');
-      const pubBtn = document.getElementById('vis-public-btn');
-      if (isPublic) {
-        pubBtn.className = 'px-3.5 py-2 text-xs font-medium bg-accent text-white';
-        privBtn.className = 'px-3.5 py-2 text-xs text-muted hover:text-ink';
-      } else {
-        privBtn.className = 'px-3.5 py-2 text-xs font-medium bg-ink text-white';
-        pubBtn.className = 'px-3.5 py-2 text-xs text-muted hover:text-ink';
-      }
-      saveEditorDraft();
+    function getFontFamilyById(fontId) {
+      const found = FONT_OPTIONS.find((f) => f.id === fontId);
+      return found ? found.family : FONT_OPTIONS[0].family;
     }
 
-    function updateEditorStats() {
-      const text = document.getElementById('editor-content').value || '';
-      const withSpaces = text.length;
-      const withoutSpaces = text.replace(/\s/g, '').length;
-      document.getElementById('editor-char-count').textContent = `공백 포함 ${withSpaces.toLocaleString()}자 · 공백 제외 ${withoutSpaces.toLocaleString()}자`;
+    function startNewManuscript(folderId = '', shouldRender = true) {
+      state.activeWritingId = null;
+      state.draftFolderId = folderId || '';
+      state.draftCategory = '단편 소설';
+      state.draftIsPublic = false;
+      state.draftTitle = '';
+      state.draftSubtitle = '';
+      state.draftContent = '';
+      state.editorAlign = 'left';
+      state.editorDirty = false;
+      if (shouldRender) renderStudy();
     }
 
-    function insertEditorSnippet(snippet) {
-      const ta = document.getElementById('editor-content');
-      const start = ta.selectionStart;
-      const end = ta.selectionEnd;
-      ta.value = ta.value.substring(0, start) + snippet + ta.value.substring(end);
-      ta.selectionStart = ta.selectionEnd = start + snippet.length;
-      ta.focus();
-      updateEditorStats();
-      saveEditorDraft();
-    }
-
-    function saveEditorDraft() {
-      const user = getCurrentUser();
-      const editingId = document.getElementById('editor-writing-id').value;
-      if (!user || editingId) return;
-
-      const draft = {
-        userId: user.normalizedId,
-        category: document.getElementById('editor-category').value,
-        title: document.getElementById('editor-title').value,
-        subtitle: document.getElementById('editor-subtitle').value,
-        content: document.getElementById('editor-content').value,
-        isPublic: document.getElementById('editor-is-public').value === 'true'
-      };
-      localStorage.setItem(KEYS.draft, JSON.stringify(draft));
-      document.getElementById('editor-draft-status').textContent = '임시저장 완료';
-    }
-
-    function openEditorModal(writingId = null) {
-      const user = getCurrentUser();
-      if (!user) {
-        openAuthModal('login', 'study');
-        return;
-      }
-
-      if (writingId) {
-        const item = state.writings.find((w) => w.id === writingId && w.authorId === user.normalizedId);
-        if (!item) return;
-        document.getElementById('editor-modal-heading').textContent = '원고 수정하기';
-        document.getElementById('editor-writing-id').value = item.id;
-        document.getElementById('editor-category').value = item.category;
-        document.getElementById('editor-title').value = item.title;
-        document.getElementById('editor-subtitle').value = item.subtitle || '';
-        document.getElementById('editor-content').value = item.content;
-        setEditorVisibility(Boolean(item.isPublic));
-        document.getElementById('editor-draft-status').textContent = '기존 원고 편집 중';
-      } else {
-        document.getElementById('editor-modal-heading').textContent = '새 원고 작성';
-        document.getElementById('editor-writing-id').value = '';
-        const draft = safeJsonParse(localStorage.getItem(KEYS.draft), null);
-        if (draft && draft.userId === user.normalizedId && (draft.title || draft.content)) {
-          document.getElementById('editor-category').value = draft.category || '단편 소설';
-          document.getElementById('editor-title').value = draft.title || '';
-          document.getElementById('editor-subtitle').value = draft.subtitle || '';
-          document.getElementById('editor-content').value = draft.content || '';
-          setEditorVisibility(Boolean(draft.isPublic));
-          document.getElementById('editor-draft-status').textContent = '임시저장된 초안을 불러왔습니다';
-        } else {
-          document.getElementById('editor-category').value = '단편 소설';
-          document.getElementById('editor-title').value = '';
-          document.getElementById('editor-subtitle').value = '';
-          document.getElementById('editor-content').value = '';
-          setEditorVisibility(false);
-          document.getElementById('editor-draft-status').textContent = '자동 임시저장 대기';
-        }
-      }
-
-      updateEditorStats();
-      openModal('editor-modal');
-    }
-
-    async function handleSaveWriting(e) {
-      e.preventDefault();
-      const user = getCurrentUser();
-      if (!user) return;
-
-      const editingId = document.getElementById('editor-writing-id').value;
-      const isPublic = document.getElementById('editor-is-public').value === 'true';
-      const category = document.getElementById('editor-category').value;
-      const title = document.getElementById('editor-title').value.trim();
-      const subtitle = document.getElementById('editor-subtitle').value.trim();
-      const content = document.getElementById('editor-content').value.trim();
-
-      if (editingId) {
-        const idx = state.writings.findIndex((w) => w.id === editingId && w.authorId === user.normalizedId);
-        if (idx >= 0) {
-          state.writings[idx] = {
-            ...state.writings[idx],
-            category,
-            title,
-            subtitle,
-            content,
-            isPublic,
-            updatedAt: new Date().toISOString()
-          };
-        }
-      } else {
-        state.writings.unshift({
-          id: uid('writing'),
-          authorId: user.normalizedId,
-          authorName: user.nickname,
-          category,
-          title,
-          subtitle,
-          content,
-          isPublic,
-          likes: [],
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString()
-        });
-        localStorage.removeItem(KEYS.draft);
-      }
-
-      await saveKey('writings', state.writings);
-      closeModal('editor-modal');
-      renderAll();
-      showToast(isPublic ? '원고가 저장되고 전체 공개로 발행되었습니다.' : '원고가 비공개로 내 서재에 저장되었습니다.');
-    }
-
-    async function toggleWritingVisibility(writingId) {
+    function loadWritingIntoStudio(writingId, shouldRender = true) {
       const user = getCurrentUser();
       if (!user) return;
       const item = state.writings.find((w) => w.id === writingId && w.authorId === user.normalizedId);
       if (!item) return;
 
-      item.isPublic = !item.isPublic;
-      item.updatedAt = new Date().toISOString();
+      state.activeWritingId = item.id;
+      state.draftFolderId = item.folderId || '';
+      state.draftCategory = item.category || '단편 소설';
+      state.draftIsPublic = Boolean(item.isPublic);
+      state.draftTitle = item.title || '';
+      state.draftSubtitle = item.subtitle || '';
+      state.draftContent = item.content || '';
+      state.editorAlign = item.align || 'left';
+      state.editorDirty = false;
+      if (shouldRender) renderStudy();
+    }
+
+    async function createStudyFolder() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const name = await askPrompt('새 폴더 이름을 입력하세요 (예: 1부, 시집 초고, 단편 모음)');
+      if (!name) return;
+
+      const folder = {
+        id: uid('folder'),
+        ownerId: user.normalizedId,
+        name,
+        collapsed: false,
+        createdAt: new Date().toISOString()
+      };
+      state.folders.push(folder);
+      await saveKey('folders', state.folders);
+      renderStudy();
+      showToast(`'${folder.name}' 폴더가 생성되었습니다.`);
+    }
+
+    async function toggleFolderCollapse(folderId) {
+      const folder = state.folders.find((f) => f.id === folderId);
+      if (!folder) return;
+      folder.collapsed = !folder.collapsed;
+      await saveKey('folders', state.folders);
+      renderStudy();
+    }
+
+    async function renameStudyFolder(folderId, event) {
+      if (event) event.stopPropagation();
+      const folder = state.folders.find((f) => f.id === folderId);
+      if (!folder) return;
+      const nextName = await askPrompt('변경할 폴더 이름을 입력하세요.', folder.name);
+      if (!nextName) return;
+      folder.name = nextName;
+      await saveKey('folders', state.folders);
+      renderStudy();
+      showToast('폴더 이름이 변경되었습니다.');
+    }
+
+    async function deleteStudyFolder(folderId, event) {
+      if (event) event.stopPropagation();
+      const folder = state.folders.find((f) => f.id === folderId);
+      if (!folder) return;
+      const confirmed = await askConfirm(`'${folder.name}' 폴더를 삭제할까요?\n폴더 안의 원고는 삭제되지 않고 '미분류 원고'로 이동합니다.`);
+      if (!confirmed) return;
+
+      state.writings.forEach((w) => {
+        if (w.folderId === folderId) w.folderId = '';
+      });
+      if (state.draftFolderId === folderId) state.draftFolderId = '';
+      state.folders = state.folders.filter((f) => f.id !== folderId);
+
       await saveKey('writings', state.writings);
-      renderAll();
-      showToast(item.isPublic ? '전체 공개로 전환되었습니다.' : '비공개(나만 보기)로 전환되었습니다.');
+      await saveKey('folders', state.folders);
+      renderStudy();
+      showToast('폴더가 삭제되었습니다.');
+    }
+
+    function changeEditorFont(fontId) {
+      state.editorFontId = fontId;
+      saveEditorPrefs();
+      applyLiveEditorStyles();
+    }
+
+    function changeEditorFontSize(deltaOrValue, isAbsolute = false) {
+      let next = isAbsolute ? Number(deltaOrValue) : state.editorFontSize + Number(deltaOrValue);
+      next = Math.max(12, Math.min(28, next));
+      state.editorFontSize = next;
+      saveEditorPrefs();
+      applyLiveEditorStyles();
+      const sizeInput = document.getElementById('studio-font-size-display');
+      if (sizeInput) sizeInput.value = next;
+    }
+
+    function changeEditorAlign(align) {
+      state.editorAlign = align;
+      state.editorDirty = true;
+      updateStudioStatusIndicator();
+      applyLiveEditorStyles();
+      ['left', 'center', 'right'].forEach((a) => {
+        const btn = document.getElementById(`align-btn-${a}`);
+        if (btn) {
+          btn.className = a === align
+            ? 'px-2 py-1 text-xs bg-ink text-white border border-ink'
+            : 'px-2 py-1 text-xs bg-surface text-muted border border-line hover:text-ink';
+        }
+      });
+    }
+
+    function applyLiveEditorStyles() {
+      const fontFamily = getFontFamilyById(state.editorFontId);
+      const bodySize = state.editorFontSize;
+      const titleSize = Math.round(bodySize * 1.75);
+
+      const titleEl = document.getElementById('studio-title-input');
+      const subtitleEl = document.getElementById('studio-subtitle-input');
+      const bodyEl = document.getElementById('studio-body-input');
+
+      if (titleEl) {
+        titleEl.style.fontFamily = fontFamily;
+        titleEl.style.fontSize = `${titleSize}px`;
+        titleEl.style.textAlign = state.editorAlign;
+      }
+      if (subtitleEl) {
+        subtitleEl.style.fontFamily = fontFamily;
+        subtitleEl.style.textAlign = state.editorAlign;
+      }
+      if (bodyEl) {
+        bodyEl.style.fontFamily = fontFamily;
+        bodyEl.style.fontSize = `${bodySize}px`;
+        bodyEl.style.textAlign = state.editorAlign;
+      }
+    }
+
+    function onStudioFieldInput() {
+      const titleEl = document.getElementById('studio-title-input');
+      const subtitleEl = document.getElementById('studio-subtitle-input');
+      const bodyEl = document.getElementById('studio-body-input');
+      const catEl = document.getElementById('studio-category-select');
+      const folderEl = document.getElementById('studio-folder-select');
+
+      if (titleEl) state.draftTitle = titleEl.value;
+      if (subtitleEl) state.draftSubtitle = subtitleEl.value;
+      if (bodyEl) state.draftContent = bodyEl.value;
+      if (catEl) state.draftCategory = catEl.value;
+      if (folderEl) state.draftFolderId = folderEl.value;
+
+      state.editorDirty = true;
+      updateStudioStatusIndicator();
+      updateStudioCharCount();
+    }
+
+    function updateStudioStatusIndicator() {
+      const dot = document.getElementById('studio-dirty-dot');
+      const label = document.getElementById('studio-save-status');
+      if (dot) {
+        dot.className = state.editorDirty
+          ? 'inline-block w-2 h-2 bg-amber-600'
+          : 'inline-block w-2 h-2 bg-accent';
+      }
+      if (label) {
+        label.textContent = state.editorDirty ? '저장되지 않은 변경사항' : '저장됨';
+      }
+    }
+
+    function updateStudioCharCount() {
+      const text = state.draftContent || '';
+      const withSpaces = text.length;
+      const withoutSpaces = text.replace(/\s/g, '').length;
+      const el = document.getElementById('studio-char-count');
+      if (el) {
+        el.textContent = `${withoutSpaces.toLocaleString()} 자 (공백 포함 ${withSpaces.toLocaleString()}자)`;
+      }
+    }
+
+    function insertStudioSnippet(snippet) {
+      const ta = document.getElementById('studio-body-input');
+      if (!ta) return;
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      ta.value = ta.value.substring(0, start) + snippet + ta.value.substring(end);
+      ta.selectionStart = ta.selectionEnd = start + snippet.length;
+      ta.focus();
+      onStudioFieldInput();
+    }
+
+    function toggleStudioVisibility() {
+      state.draftIsPublic = !state.draftIsPublic;
+      state.editorDirty = true;
+      renderStudy();
+    }
+
+    function toggleStudySidebar() {
+      state.studySidebarOpen = !state.studySidebarOpen;
+      renderStudy();
+    }
+
+    function toggleStudyFullscreen() {
+      state.studyFullscreen = !state.studyFullscreen;
+      renderStudy();
+      if (state.studyFullscreen) {
+        showToast('전체 화면 집필 모드입니다. 나가려면 ESC 또는 상단 버튼을 누르세요.');
+      }
+    }
+
+    async function saveCurrentStudioManuscript() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      const title = (state.draftTitle || '').trim();
+      const content = (state.draftContent || '').trim();
+      if (!title && !content) {
+        showToast('제목이나 본문을 입력한 뒤 저장해 주세요.');
+        return;
+      }
+
+      const finalTitle = title || '제목 없는 원고';
+      const now = new Date().toISOString();
+
+      if (state.activeWritingId) {
+        const idx = state.writings.findIndex((w) => w.id === state.activeWritingId && w.authorId === user.normalizedId);
+        if (idx >= 0) {
+          state.writings[idx] = {
+            ...state.writings[idx],
+            folderId: state.draftFolderId || '',
+            category: state.draftCategory || '단편 소설',
+            title: finalTitle,
+            subtitle: (state.draftSubtitle || '').trim(),
+            content: state.draftContent,
+            align: state.editorAlign || 'left',
+            isPublic: Boolean(state.draftIsPublic),
+            updatedAt: now
+          };
+        }
+      } else {
+        const newDoc = {
+          id: uid('writing'),
+          authorId: user.normalizedId,
+          authorName: user.nickname,
+          folderId: state.draftFolderId || '',
+          category: state.draftCategory || '단편 소설',
+          title: finalTitle,
+          subtitle: (state.draftSubtitle || '').trim(),
+          content: state.draftContent,
+          align: state.editorAlign || 'left',
+          isPublic: Boolean(state.draftIsPublic),
+          likes: [],
+          createdAt: now,
+          updatedAt: now
+        };
+        state.writings.unshift(newDoc);
+        state.activeWritingId = newDoc.id;
+      }
+
+      state.draftTitle = finalTitle;
+      state.editorDirty = false;
+      await saveKey('writings', state.writings);
+      renderPublicWritings();
+      renderStudy();
+      showToast(state.draftIsPublic ? '원고가 저장되고 전체 공개로 발행되었습니다.' : '원고가 서재에 저장되었습니다.');
     }
 
     async function deleteWriting(writingId) {
@@ -1445,11 +1639,23 @@
       const item = state.writings.find((w) => w.id === writingId && w.authorId === user.normalizedId);
       if (!item) return;
 
-      if (!confirm('이 원고를 영구적으로 삭제할까요?')) return;
+      const confirmed = await askConfirm(`'${item.title}' 원고를 영구적으로 삭제할까요?`);
+      if (!confirmed) return;
+
       state.writings = state.writings.filter((w) => w.id !== writingId);
       state.comments = state.comments.filter((c) => !(c.targetType === 'writing' && c.targetId === writingId));
       await saveKey('writings', state.writings);
       await saveKey('comments', state.comments);
+
+      if (state.activeWritingId === writingId) {
+        const remaining = state.writings.filter((w) => w.authorId === user.normalizedId);
+        if (remaining.length > 0) {
+          loadWritingIntoStudio(remaining[0].id, false);
+        } else {
+          startNewManuscript('', false);
+        }
+      }
+
       closeModal('writing-reader-modal');
       renderAll();
       showToast('원고가 삭제되었습니다.');
@@ -1486,7 +1692,6 @@
       const item = state.writings.find((w) => w.id === writingId);
       if (!item) return;
 
-      // Privacy guard
       if (!item.isPublic && (!user || user.normalizedId !== item.authorId)) {
         showToast('비공개 설정된 원고입니다.');
         return;
@@ -1495,6 +1700,7 @@
       const isOwner = user && user.normalizedId === item.authorId;
       const liked = user && item.likes.includes(user.normalizedId);
       const comments = state.comments.filter((c) => c.targetType === 'writing' && c.targetId === writingId);
+      const alignClass = item.align === 'center' ? 'text-center' : item.align === 'right' ? 'text-right' : 'text-left';
 
       const container = document.getElementById('writing-reader-content');
       container.innerHTML = `
@@ -1521,7 +1727,7 @@
           <p class="text-xs text-muted">글쓴이 <strong class="text-ink font-medium">${escapeHtml(item.authorName)}</strong> · ${formatDate(item.createdAt)}</p>
         </header>
 
-        <article class="bg-surface border border-line p-6 sm:p-9 mb-8 font-serif-kr text-ink whitespace-pre-line ${state.readerLargeFont ? 'text-base sm:text-lg leading-[2.05]' : 'text-sm sm:text-[15px] leading-[1.95]'}">
+        <article class="bg-surface border border-line p-6 sm:p-9 mb-8 font-serif-kr text-ink whitespace-pre-line ${alignClass} ${state.readerLargeFont ? 'text-base sm:text-lg leading-[2.05]' : 'text-sm sm:text-[15px] leading-[1.95]'}">
 ${escapeHtml(item.content)}
         </article>
 
@@ -1536,7 +1742,7 @@ ${escapeHtml(item.content)}
           ${
             isOwner
               ? `<div class="flex items-center gap-2">
-                  <button onclick="closeModal('writing-reader-modal'); openEditorModal('${item.id}');" class="border border-line bg-surface hover:border-ink px-3.5 py-2 text-xs text-ink">수정</button>
+                  <button onclick="closeModal('writing-reader-modal'); loadWritingIntoStudio('${item.id}'); switchTab('study');" class="border border-line bg-surface hover:border-ink px-3.5 py-2 text-xs text-ink">서재에서 수정</button>
                   <button onclick="deleteWriting('${item.id}')" class="border border-line bg-surface hover:border-red-700 px-3.5 py-2 text-xs text-red-700">삭제</button>
                 </div>`
               : ''
@@ -1659,7 +1865,7 @@ ${escapeHtml(item.content)}
             <p class="font-editorial text-xs tracking-[0.24em] uppercase text-muted mb-3">MEMBERS ONLY STUDY</p>
             <h1 class="font-serif-kr text-2xl sm:text-3xl font-medium text-ink mb-3">개인 서재는 로그인 후 이용할 수 있습니다</h1>
             <p class="text-xs sm:text-sm text-muted leading-relaxed mb-8">
-              가입한 아이디로 로그인하면 나만 볼 수 있는 비공개 원고와 독서 노트를 안전하게 보관하고, 원할 때 언제든 전체 공개로 전환할 수 있습니다.
+              가입한 아이디로 로그인하면 폴더별로 원고를 정리하고, 폰트와 글자 크기를 맞추어 나만의 서재에서 집필할 수 있습니다.
             </p>
             <div class="flex items-center justify-center gap-3">
               <button onclick="openAuthModal('login', 'study')" class="bg-accent hover:bg-accentHover text-white px-6 py-3 text-xs tracking-widest uppercase">
@@ -1674,84 +1880,328 @@ ${escapeHtml(item.content)}
         return;
       }
 
+      const myFolders = state.folders.filter((f) => f.ownerId === user.normalizedId);
       const myWritings = state.writings.filter((w) => w.authorId === user.normalizedId);
-      const privateCount = myWritings.filter((w) => !w.isPublic).length;
-      const publicCount = myWritings.filter((w) => w.isPublic).length;
+      const searchQ = (state.studySearch || '').trim().toLowerCase();
 
-      const filtered = myWritings.filter((w) => {
-        if (state.studyFilter === 'private') return !w.isPublic;
-        if (state.studyFilter === 'public') return w.isPublic;
-        return true;
-      });
+      const filteredWritings = searchQ
+        ? myWritings.filter(
+            (w) =>
+              w.title.toLowerCase().includes(searchQ) ||
+              (w.content || '').toLowerCase().includes(searchQ) ||
+              (w.category || '').toLowerCase().includes(searchQ)
+          )
+        : myWritings;
+
+      const currentFolder = myFolders.find((f) => f.id === state.draftFolderId);
+      const fontFamily = getFontFamilyById(state.editorFontId);
+      const bodySize = state.editorFontSize;
+      const titleSize = Math.round(bodySize * 1.75);
+      const withoutSpacesCount = (state.draftContent || '').replace(/\s/g, '').length;
+      const withSpacesCount = (state.draftContent || '').length;
+
+      const wrapperClass = state.studyFullscreen
+        ? 'fixed inset-0 z-50 bg-paper flex flex-col overflow-hidden'
+        : 'border border-line bg-surface flex flex-col lg:flex-row min-h-[78vh] relative';
 
       container.innerHTML = `
-        <div class="border border-line bg-surface p-7 sm:p-10 mb-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div>
-            <p class="font-editorial text-xs tracking-[0.22em] uppercase text-muted mb-1.5">PERSONAL LITERARY STUDY</p>
-            <h1 class="font-serif-kr text-2xl sm:text-3xl font-medium text-ink mb-2">${escapeHtml(user.nickname)}님의 서재</h1>
-            <p class="text-xs text-muted">
-              계정 <span class="text-ink">@${escapeHtml(user.id)}</span> · 전체 원고 ${myWritings.length}편 (비공개 ${privateCount} · 전체 공개 ${publicCount})
-            </p>
-          </div>
-          <button onclick="openEditorModal(null)" class="self-start sm:self-auto bg-accent hover:bg-accentHover text-white px-6 py-3 text-xs tracking-widest uppercase transition-colors">
-            + 새 글 쓰기
-          </button>
-        </div>
+        <div id="study-studio-wrapper" class="${wrapperClass}">
+          <div class="flex flex-1 min-h-0 flex-col lg:flex-row relative">
 
-        <div class="flex items-center gap-1.5 pb-6 mb-6 border-b border-line">
-          <button onclick="state.studyFilter='all'; renderStudy();" class="px-3.5 py-1.5 text-xs border ${state.studyFilter === 'all' ? 'bg-ink text-white border-ink' : 'bg-surface text-muted border-line hover:text-ink'}">
-            전체 (${myWritings.length})
-          </button>
-          <button onclick="state.studyFilter='private'; renderStudy();" class="px-3.5 py-1.5 text-xs border ${state.studyFilter === 'private' ? 'bg-ink text-white border-ink' : 'bg-surface text-muted border-line hover:text-ink'}">
-            비공개 · 나만 보기 (${privateCount})
-          </button>
-          <button onclick="state.studyFilter='public'; renderStudy();" class="px-3.5 py-1.5 text-xs border ${state.studyFilter === 'public' ? 'bg-ink text-white border-ink' : 'bg-surface text-muted border-line hover:text-ink'}">
-            전체 공개 (${publicCount})
-          </button>
-        </div>
-
-        <div class="divide-y divide-line border-t border-b border-line bg-surface">
-          ${
-            filtered.length === 0
-              ? `<div class="p-14 text-center">
-                  <p class="font-serif-kr text-base text-ink mb-2">아직 서재에 저장된 원고가 없습니다.</p>
-                  <p class="text-xs text-muted mb-6">비공개로 혼자만의 글을 쓰거나, 완성된 글을 전체 공개로 발행해 보세요.</p>
-                  <button onclick="openEditorModal(null)" class="border border-ink px-5 py-2.5 text-xs tracking-wider uppercase hover:bg-ink hover:text-white transition-colors">
-                    + 첫 원고 작성하기
+            <!-- LEFT SIDEBAR: FOLDERS & DOCUMENTS TREE -->
+            <aside class="${state.studySidebarOpen ? 'flex' : 'hidden'} w-full lg:w-72 shrink-0 bg-[#F4F2ED] border-b lg:border-b-0 lg:border-r border-line flex-col justify-between max-h-[42vh] lg:max-h-none overflow-hidden">
+              <div class="p-4 flex flex-col min-h-0 flex-1">
+                <!-- Study Owner Header -->
+                <div class="flex items-center justify-between pb-3 mb-3 border-b border-line">
+                  <div>
+                    <p class="text-[10px] tracking-[0.2em] uppercase text-muted">MY LITERARY STUDY</p>
+                    <h2 class="font-serif-kr text-base font-semibold text-ink">${escapeHtml(user.nickname)}의 서재</h2>
+                  </div>
+                  <button onclick="startNewManuscript('')" title="새 원고 작성" class="bg-ink text-white px-2.5 py-1 text-xs hover:bg-accent transition-colors">
+                    + 새 원고
                   </button>
-                </div>`
-              : filtered
-                  .map(
-                    (w) => `
-                  <div class="p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div onclick="openWritingReader('${w.id}')" class="cursor-pointer flex-1">
-                      <div class="flex flex-wrap items-center gap-2 mb-2">
-                        <span class="px-2 py-0.5 text-[11px] border ${w.isPublic ? 'border-accent bg-accent/5 text-accent' : 'border-ink bg-ink text-white'}">
-                          ${w.isPublic ? '전체 공개' : '비공개'}
-                        </span>
-                        <span class="text-[11px] border border-line px-2 py-0.5 text-muted">${escapeHtml(w.category)}</span>
-                        <span class="text-[11px] text-muted">${formatDate(w.updatedAt || w.createdAt)} · 공백 제외 ${w.content.replace(/\s/g, '').length.toLocaleString()}자</span>
-                      </div>
-                      <h3 class="font-serif-kr text-lg font-medium text-ink hover:underline underline-offset-4 mb-1">${escapeHtml(w.title)}</h3>
-                      <p class="text-xs text-muted line-clamp-2">${escapeHtml(w.content)}</p>
-                    </div>
+                </div>
 
-                    <div class="flex flex-wrap items-center gap-2 shrink-0">
-                      <button onclick="toggleWritingVisibility('${w.id}')" class="border border-line bg-paper hover:border-ink px-3 py-1.5 text-xs text-ink">
-                        ${w.isPublic ? '비공개로 전환' : '공개로 전환'}
-                      </button>
-                      <button onclick="openEditorModal('${w.id}')" class="border border-line bg-surface hover:border-ink px-3 py-1.5 text-xs text-ink">
-                        수정
-                      </button>
-                      <button onclick="deleteWriting('${w.id}')" class="border border-line bg-surface hover:border-red-700 px-3 py-1.5 text-xs text-red-700">
-                        삭제
-                      </button>
+                <!-- Search Box -->
+                <div class="mb-3">
+                  <input
+                    type="text"
+                    value="${escapeHtml(state.studySearch)}"
+                    oninput="state.studySearch = this.value; renderStudy();"
+                    placeholder="원고 제목·내용 검색..."
+                    class="w-full bg-surface border border-line px-3 py-1.5 text-xs text-ink placeholder:text-muted focus:outline-none focus:border-ink"
+                  />
+                </div>
+
+                <!-- Folder Section Header -->
+                <div class="flex items-center justify-between text-[11px] text-muted py-1.5 mb-1">
+                  <span class="font-medium tracking-wider uppercase">문서 · 폴더 (${myWritings.length})</span>
+                  <button onclick="createStudyFolder()" class="text-ink hover:underline font-medium">+ 폴더</button>
+                </div>
+
+                <!-- Folder & Document Tree List -->
+                <div class="flex-1 overflow-y-auto space-y-1.5 pr-1">
+                  ${myFolders
+                    .map((folder) => {
+                      const docsInFolder = filteredWritings.filter((w) => w.folderId === folder.id);
+                      return `
+                        <div class="select-none">
+                          <div class="group flex items-center justify-between px-2 py-1.5 hover:bg-subtle text-xs text-ink">
+                            <button type="button" onclick="toggleFolderCollapse('${folder.id}')" class="flex items-center gap-1.5 text-left flex-1 truncate">
+                              <span class="text-[10px] text-muted w-3">${folder.collapsed ? '▸' : '▾'}</span>
+                              <span class="opacity-80">📁</span>
+                              <span class="font-medium truncate">${escapeHtml(folder.name)}</span>
+                              <span class="text-[10px] text-muted">(${docsInFolder.length})</span>
+                            </button>
+                            <div class="flex items-center gap-1 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                              <button type="button" onclick="startNewManuscript('${folder.id}')" title="이 폴더에 새 원고" class="px-1 text-xs text-ink hover:text-accent">+</button>
+                              <button type="button" onclick="renameStudyFolder('${folder.id}', event)" title="폴더 이름 변경" class="px-1 text-[10px] text-muted hover:text-ink">수정</button>
+                              <button type="button" onclick="deleteStudyFolder('${folder.id}', event)" title="폴더 삭제" class="px-1 text-[10px] text-muted hover:text-red-700">삭제</button>
+                            </div>
+                          </div>
+
+                          ${
+                            folder.collapsed
+                              ? ''
+                              : `<div class="pl-5 space-y-0.5 mt-0.5 border-l border-line ml-3">
+                                  ${
+                                    docsInFolder.length === 0
+                                      ? `<p class="px-2 py-1 text-[11px] text-muted">비어 있는 폴더</p>`
+                                      : docsInFolder
+                                          .map((doc) => {
+                                            const isSelected = state.activeWritingId === doc.id;
+                                            return `
+                                              <button
+                                                type="button"
+                                                onclick="loadWritingIntoStudio('${doc.id}')"
+                                                class="w-full text-left px-2.5 py-1.5 text-xs flex items-center justify-between gap-2 transition-colors ${isSelected ? 'bg-surface border border-line font-medium text-ink' : 'text-ink/80 hover:bg-subtle'}"
+                                              >
+                                                <span class="truncate flex items-center gap-1.5">
+                                                  <span class="text-muted text-[11px]">📄</span>
+                                                  <span class="truncate">${escapeHtml(doc.title)}</span>
+                                                </span>
+                                                <span class="text-[10px] shrink-0 ${doc.isPublic ? 'text-accent' : 'text-muted'}">${doc.isPublic ? '공개' : '비공개'}</span>
+                                              </button>
+                                            `;
+                                          })
+                                          .join('')
+                                  }
+                                </div>`
+                          }
+                        </div>
+                      `;
+                    })
+                    .join('')}
+
+                  <!-- Unfoldered Manuscripts -->
+                  <div class="pt-2">
+                    <div class="px-2 py-1 text-[11px] text-muted flex items-center justify-between">
+                      <span>미분류 원고</span>
+                      <span>${filteredWritings.filter((w) => !w.folderId || !myFolders.some((f) => f.id === w.folderId)).length}</span>
+                    </div>
+                    <div class="space-y-0.5 mt-0.5">
+                      ${filteredWritings
+                        .filter((w) => !w.folderId || !myFolders.some((f) => f.id === w.folderId))
+                        .map((doc) => {
+                          const isSelected = state.activeWritingId === doc.id;
+                          return `
+                            <button
+                              type="button"
+                              onclick="loadWritingIntoStudio('${doc.id}')"
+                              class="w-full text-left px-2.5 py-1.5 text-xs flex items-center justify-between gap-2 transition-colors ${isSelected ? 'bg-surface border border-line font-medium text-ink' : 'text-ink/80 hover:bg-subtle'}"
+                            >
+                              <span class="truncate flex items-center gap-1.5">
+                                <span class="text-muted text-[11px]">📄</span>
+                                <span class="truncate">${escapeHtml(doc.title)}</span>
+                              </span>
+                              <span class="text-[10px] shrink-0 ${doc.isPublic ? 'text-accent' : 'text-muted'}">${doc.isPublic ? '공개' : '비공개'}</span>
+                            </button>
+                          `;
+                        })
+                        .join('')}
                     </div>
                   </div>
-                `
-                  )
-                  .join('')
-          }
+                </div>
+              </div>
+
+              <!-- Sidebar Footer Tip -->
+              <div class="px-4 py-2.5 border-t border-line text-[11px] text-muted flex items-center justify-between">
+                <span>단축키: Ctrl+S 저장</span>
+                <button onclick="createStudyFolder()" class="text-ink hover:underline">+ 새 폴더</button>
+              </div>
+            </aside>
+
+            <!-- RIGHT MAIN EDITOR WORKSPACE -->
+            <div class="flex-1 flex flex-col bg-surface min-w-0">
+
+              <!-- Top Breadcrumb & Document Metadata Bar -->
+              <div class="px-4 sm:px-6 py-2.5 border-b border-line bg-paper/60 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs min-w-0">
+                  <button
+                    type="button"
+                    onclick="toggleStudySidebar()"
+                    title="폴더 목록 접기/펼치기"
+                    class="border border-line bg-surface hover:border-ink px-2 py-1 text-xs text-ink shrink-0"
+                  >
+                    ${state.studySidebarOpen ? '◀ 폴더 접기' : '▶ 폴더 열기'}
+                  </button>
+
+                  <div class="flex items-center gap-1.5 text-muted truncate">
+                    <span>📁 ${escapeHtml(currentFolder ? currentFolder.name : '미분류')}</span>
+                    <span>/</span>
+                    <span class="text-ink font-medium truncate">${escapeHtml(state.draftTitle || '새 원고')}</span>
+                    <span id="studio-dirty-dot" class="inline-block w-2 h-2 ${state.editorDirty ? 'bg-amber-600' : 'bg-accent'}"></span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <!-- Category Selector (Including 시) -->
+                  <select
+                    id="studio-category-select"
+                    onchange="onStudioFieldInput()"
+                    class="bg-surface border border-line px-2.5 py-1 text-xs text-ink focus:outline-none focus:border-ink"
+                    title="글 분류"
+                  >
+                    ${['단편 소설', '시', '에세이', '독서 노트', '습작·아이디어']
+                      .map((cat) => `<option value="${cat}" ${state.draftCategory === cat ? 'selected' : ''}>${cat}</option>`)
+                      .join('')}
+                  </select>
+
+                  <!-- Folder Assignment Selector -->
+                  <select
+                    id="studio-folder-select"
+                    onchange="onStudioFieldInput()"
+                    class="bg-surface border border-line px-2.5 py-1 text-xs text-ink focus:outline-none focus:border-ink"
+                    title="보관 폴더 선택"
+                  >
+                    <option value="">폴더: 미분류</option>
+                    ${myFolders
+                      .map((f) => `<option value="${f.id}" ${state.draftFolderId === f.id ? 'selected' : ''}>📁 ${escapeHtml(f.name)}</option>`)
+                      .join('')}
+                  </select>
+
+                  <!-- Public / Private Toggle -->
+                  <button
+                    type="button"
+                    onclick="toggleStudioVisibility()"
+                    class="px-2.5 py-1 text-xs border transition-colors ${state.draftIsPublic ? 'border-accent bg-accent text-white' : 'border-line bg-surface text-ink hover:border-ink'}"
+                  >
+                    ${state.draftIsPublic ? '전체 공개' : '비공개'}
+                  </button>
+
+                  <!-- Fullscreen Mode Button -->
+                  <button
+                    type="button"
+                    onclick="toggleStudyFullscreen()"
+                    class="px-2.5 py-1 text-xs border ${state.studyFullscreen ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink'}"
+                  >
+                    ${state.studyFullscreen ? '전체 화면 나가기' : '전체 화면'}
+                  </button>
+
+                  <!-- Save Button -->
+                  <button
+                    type="button"
+                    onclick="saveCurrentStudioManuscript()"
+                    class="bg-accent hover:bg-accentHover text-white px-3.5 py-1 text-xs font-medium tracking-wider transition-colors"
+                  >
+                    저장
+                  </button>
+
+                  ${
+                    state.activeWritingId
+                      ? `<button type="button" onclick="deleteWriting('${state.activeWritingId}')" class="border border-line bg-surface hover:border-red-700 px-2.5 py-1 text-xs text-red-700">삭제</button>`
+                      : ''
+                  }
+                </div>
+              </div>
+
+              <!-- Formatting Toolbar (Font, Size, Alignment, Snippets, Char Count) -->
+              <div class="px-4 sm:px-6 py-2 border-b border-line bg-surface flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <!-- Font Selector -->
+                  <select
+                    onchange="changeEditorFont(this.value)"
+                    aria-label="폰트 선택"
+                    class="bg-surface border border-line px-2.5 py-1 text-xs text-ink focus:outline-none focus:border-ink"
+                  >
+                    ${FONT_OPTIONS.map((f) => `<option value="${f.id}" ${state.editorFontId === f.id ? 'selected' : ''}>${f.label}</option>`).join('')}
+                  </select>
+
+                  <!-- Font Size Control -->
+                  <div class="flex items-center border border-line bg-surface">
+                    <button type="button" onclick="changeEditorFontSize(-1)" class="px-2 py-1 text-xs text-ink hover:bg-subtle" title="글자 작게">-</button>
+                    <input
+                      id="studio-font-size-display"
+                      type="number"
+                      min="12"
+                      max="28"
+                      value="${bodySize}"
+                      onchange="changeEditorFontSize(this.value, true)"
+                      class="w-11 text-center text-xs text-ink bg-transparent focus:outline-none"
+                      title="본문 글자 크기"
+                    />
+                    <button type="button" onclick="changeEditorFontSize(1)" class="px-2 py-1 text-xs text-ink hover:bg-subtle" title="글자 크게">+</button>
+                  </div>
+
+                  <!-- Alignment Buttons (Great for Poetry!) -->
+                  <div class="flex items-center">
+                    <button type="button" id="align-btn-left" onclick="changeEditorAlign('left')" class="px-2 py-1 text-xs border ${state.editorAlign === 'left' ? 'bg-ink text-white border-ink' : 'bg-surface text-muted border-line hover:text-ink'}" title="왼쪽 정렬">좌</button>
+                    <button type="button" id="align-btn-center" onclick="changeEditorAlign('center')" class="px-2 py-1 text-xs border border-l-0 ${state.editorAlign === 'center' ? 'bg-ink text-white border-ink' : 'bg-surface text-muted border-line hover:text-ink'}" title="가운데 정렬 (시 추천)">중</button>
+                    <button type="button" id="align-btn-right" onclick="changeEditorAlign('right')" class="px-2 py-1 text-xs border border-l-0 ${state.editorAlign === 'right' ? 'bg-ink text-white border-ink' : 'bg-surface text-muted border-line hover:text-ink'}" title="오른쪽 정렬">우</button>
+                  </div>
+
+                  <!-- Literary Snippets -->
+                  <div class="hidden sm:flex items-center gap-1 pl-1 border-l border-line">
+                    <button type="button" onclick="insertStudioSnippet('\n> ')" class="px-2 py-1 text-xs border border-line hover:border-ink text-ink">인용구</button>
+                    <button type="button" onclick="insertStudioSnippet('\n\n* * *\n\n')" class="px-2 py-1 text-xs border border-line hover:border-ink text-ink">장면 구분</button>
+                    <button type="button" onclick="insertStudioSnippet('　')" class="px-2 py-1 text-xs border border-line hover:border-ink text-ink">들여쓰기</button>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-3 text-[11px] text-muted">
+                  <span id="studio-save-status">${state.editorDirty ? '저장되지 않은 변경사항' : '저장됨'}</span>
+                  <span id="studio-char-count" class="text-ink font-medium">${withoutSpacesCount.toLocaleString()} 자 (공백 포함 ${withSpacesCount.toLocaleString()}자)</span>
+                </div>
+              </div>
+
+              <!-- Centered Clean Manuscript Writing Sheet -->
+              <div class="flex-1 overflow-y-auto bg-surface px-6 sm:px-14 py-10 sm:py-16">
+                <div class="max-w-[720px] mx-auto flex flex-col min-h-full">
+                  <!-- Prominent Title Input (Larger than body) -->
+                  <input
+                    type="text"
+                    id="studio-title-input"
+                    value="${escapeHtml(state.draftTitle)}"
+                    oninput="onStudioFieldInput()"
+                    placeholder="제목을 입력하세요"
+                    style="font-family: ${fontFamily}; font-size: ${titleSize}px; text-align: ${state.editorAlign};"
+                    class="w-full font-bold text-ink placeholder:text-muted/45 bg-transparent border-0 border-b border-transparent focus:border-line pb-3 mb-3 focus:outline-none leading-tight"
+                  />
+
+                  <!-- Optional Subtle Subtitle / Note -->
+                  <input
+                    type="text"
+                    id="studio-subtitle-input"
+                    value="${escapeHtml(state.draftSubtitle)}"
+                    oninput="onStudioFieldInput()"
+                    placeholder="부제 또는 짧은 메모 (선택)"
+                    style="font-family: ${fontFamily}; text-align: ${state.editorAlign};"
+                    class="w-full text-xs sm:text-sm text-muted placeholder:text-muted/40 bg-transparent border-0 mb-8 focus:outline-none"
+                  />
+
+                  <!-- Main Body Textarea -->
+                  <textarea
+                    id="studio-body-input"
+                    oninput="onStudioFieldInput()"
+                    placeholder="여기에 이야기를 써 내려가 보세요..."
+                    style="font-family: ${fontFamily}; font-size: ${bodySize}px; text-align: ${state.editorAlign};"
+                    class="w-full flex-1 min-h-[460px] text-ink placeholder:text-muted/40 bg-transparent border-0 resize-none leading-[1.95] focus:outline-none"
+                  >${escapeHtml(state.draftContent)}</textarea>
+                </div>
+              </div>
+
+            </div>
+          </div>
         </div>
       `;
     }
@@ -1826,7 +2276,9 @@ ${escapeHtml(item.content)}
       const post = state.lounge.find((p) => p.id === postId);
       if (!user || !post || post.authorId !== user.normalizedId) return;
 
-      if (!confirm('라운지 게시글을 삭제할까요?')) return;
+      const confirmed = await askConfirm('라운지 게시글을 삭제할까요?');
+      if (!confirmed) return;
+
       state.lounge = state.lounge.filter((p) => p.id !== postId);
       state.comments = state.comments.filter((c) => !(c.targetType === 'lounge' && c.targetId === postId));
       await saveKey('lounge', state.lounge);
@@ -2038,6 +2490,19 @@ ${escapeHtml(item.content)}
       showToast('댓글이 삭제되었습니다.');
     }
 
+    // Keyboard Shortcuts: Ctrl/Cmd + S to save in Study, ESC to exit Fullscreen
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        if (state.activeTab === 'study' && getCurrentUser()) {
+          e.preventDefault();
+          saveCurrentStudioManuscript();
+        }
+      } else if (e.key === 'Escape' && state.studyFullscreen) {
+        state.studyFullscreen = false;
+        renderStudy();
+      }
+    });
+
     function renderAll() {
       renderHeaderAuth();
       renderNovels();
@@ -2047,7 +2512,6 @@ ${escapeHtml(item.content)}
       updateStorageBadge();
     }
 
-    // Boot Application
     (async function boot() {
       await initStorage();
       renderAll();
